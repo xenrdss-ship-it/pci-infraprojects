@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCI INFRAPROJECTS LTD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+header{background:#102b50;color:white;padding:25px 15px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;color:#dbeafe}
+main{max-width:850px;margin:30px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #0001;margin-bottom:20px}
+h2{color:#123b68}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.tile{background:#eaf2ff;padding:20px;border-radius:10px;text-align:center}
+label{display:block;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px}
+button{background:#1456a0;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>PCI INFRAPROJECTS LTD</h1>
+<p>Electrical Project & Store Management System</p>
+</header>
+<main>
+<section class="card">
+<h2>कंपनी पोर्टल में आपका स्वागत है</h2>
+<p>यह पोर्टल कंपनी के स्टोर और इलेक्ट्रिकल प्रोजेक्ट का रिकॉर्ड रखने के लिए बनाया जा रहा है।</p>
+</section>
+<section class="card">
+<h2>यूज़र लॉगिन</h2>
+<label>यूज़र का प्रकार चुनें</label>
+<select id="role">
+<option value="">Select User</option>
+<option>Admin</option>
+<option>Store Incharge</option>
+</select>
+<label>Username</label>
+<input id="username" placeholder="अपना Username लिखें">
+<label>Password</label>
+<input id="password" type="password" placeholder="अपना Password लिखें">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</section>
+<section class="card">
+<h2>हमारे सिस्टम की सुविधाएँ</h2>
+<div class="grid">
+<div class="tile">📦<h3>Material Inward</h3></div>
+<div class="tile">📤<h3>Material Issue</h3></div>
+<div class="tile">📊<h3>Stock Report</h3></div>
+<div class="tile">👷<h3>Engineer Details</h3></div>
+</div>
+</section>
+</main>
+<footer>© PCI INFRAPROJECTS LTD</footer>
+<script>
+function login(){
+document.getElementById("message").textContent =
+"लॉगिन सुविधा अभी तैयार की जा रही है। सुरक्षित लॉगिन के लिए अगला सेटअप बाकी है।";
+}
+</script>
+</body>
+</html>
