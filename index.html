@@ -344,7 +344,93 @@ footer p {
   <button type="button" onclick="pciDownloadTemplate()">
     Download Template / टेम्पलेट डाउनलोड करें
   </button>
+<div id="dashboard-area" style="display:none;">
+    <div style="text-align:right; margin-bottom:10px;">
+        <span id="welcome-role" style="font-weight:bold; color:#0b1f3a; margin-right:15px;"></span>
+        <button onclick="logout()" style="background:#d9534f; padding:8px 15px;">Logout / लॉगआउट</button>
+    </div>
 
+    <!-- 1. Material Inward (आपका Excel और सामान्य रिकॉर्ड यहाँ दिखेगा) -->
+    <section class="card tab-content" id="inward-sec">
+        <h2 class="section-title">Material Inward / सामान प्राप्त रिकॉर्ड</h2>
+        <p>नीचे दिए गए Excel Management से फाइल अपलोड करें या रिकॉर्ड देखें।</p>
+    </section>
+
+    <!-- 2. Material Issue (सामान जारी करने का फॉर्म) -->
+    <section class="card tab-content" id="issue-sec" style="display:none;">
+        <h2 class="section-title">Material Issue / सामान जारी करें</h2>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+            <input type="text" id="iss-project" placeholder="Project Name / प्रोजेक्ट">
+            <input type="text" id="iss-material" placeholder="Material Name / सामान का नाम">
+            <input type="text" id="iss-code" placeholder="Material Code / कोड">
+            <input type="number" id="iss-qty" placeholder="Quantity / मात्रा">
+            <input type="text" id="iss-engineer" placeholder="Issued To (Engineer) / इंजीनियर का नाम">
+            <input type="date" id="iss-date">
+        </div>
+        <button onclick="addIssueRecord()">Issue Material / सामान जारी करें</button>
+        
+        <div style="overflow-x:auto; margin-top:20px;">
+            <table border="1" style="width:100%; border-collapse:collapse; text-align:left;">
+                <thead style="background:#0b1f3a; color:white;">
+                    <tr>
+                        <th style="padding:8px;">Project</th>
+                        <th style="padding:8px;">Material</th>
+                        <th style="padding:8px;">Code</th>
+                        <th style="padding:8px;">Issued Qty</th>
+                        <th style="padding:8px;">Engineer</th>
+                        <th style="padding:8px;">Date</th>
+                    </tr>
+                </thead>
+                <tbody id="issueTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 3. Stock Report (ऑटोमैटिक बचा हुआ स्टॉक) -->
+    <section class="card tab-content" id="stock-sec" style="display:none;">
+        <h2 class="section-title">Stock Report / उपलब्ध स्टॉक रिपोर्ट</h2>
+        <button onclick="generateStockReport()" style="margin-bottom:15px;">Refresh Stock / स्टॉक अपडेट करें</button>
+        <div style="overflow-x:auto;">
+            <table border="1" style="width:100%; border-collapse:collapse; text-align:left;">
+                <thead style="background:#0b1f3a; color:white;">
+                    <tr>
+                        <th style="padding:8px;">Material</th>
+                        <th style="padding:8px;">Code</th>
+                        <th style="padding:8px;">Total Inward (आया)</th>
+                        <th style="padding:8px;">Total Issued (गया)</th>
+                        <th style="padding:8px;">Available Stock (बचा हुआ)</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 4. Engineer Details -->
+    <section class="card tab-content" id="engineer-sec" style="display:none;">
+        <h2 class="section-title">Engineer Details / इंजीनियर की जानकारी</h2>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+            <input type="text" id="eng-name" placeholder="Engineer Name / नाम">
+            <input type="text" id="eng-id" placeholder="Employee ID / आईडी">
+            <input type="text" id="eng-site" placeholder="Assigned Site / प्रोजेक्ट साइट">
+            <input type="text" id="eng-phone" placeholder="Mobile Number / मोबाइल नंबर">
+        </div>
+        <button onclick="addEngineer()">Save Engineer / इंजीनियर जोड़ें</button>
+        
+        <div style="overflow-x:auto; margin-top:20px;">
+            <table border="1" style="width:100%; border-collapse:collapse; text-align:left;">
+                <thead style="background:#0b1f3a; color:white;">
+                    <tr>
+                        <th style="padding:8px;">Name</th>
+                        <th style="padding:8px;">Employee ID</th>
+                        <th style="padding:8px;">Site</th>
+                        <th style="padding:8px;">Mobile</th>
+                    </tr>
+                </thead>
+                <tbody id="engineerTableBody"></tbody>
+            </table>
+        </div>
+    </section>
   <p id="excelMessage"></p>
 
   <h3>Material Records / सामान का रिकॉर्ड</h3>
@@ -620,6 +706,143 @@ function pciImportExcel() {
 pciRefreshExcelTable();
 
 </script>
+  login()
+  // पेज लोड होते ही चेक करें कि यूज़र पहले से लॉगिन है या नहीं
+window.onload = function() {
+    const savedRole = localStorage.getItem("loggedInRole");
+    if (savedRole) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("dashboard-area").style.display = "block";
+        document.getElementById("welcome-role").textContent = "Logged in as: " + savedRole;
+    }
+    renderIssueTable();
+    renderEngineerTable();
+    generateStockReport();
+};
 
+function logout() {
+    localStorage.removeItem("loggedInRole");
+    location.reload();
+}
+
+// कार्ड पर क्लिक करने पर सही सेक्शन खोलने के लिए
+function openTab(tabId) {
+    if (!localStorage.getItem("loggedInRole")) {
+        alert("कृपया पहले नीचे जाकर Admin या Store Incharge से Login करें!");
+        document.getElementById("login").scrollIntoView();
+        return;
+    }
+    const tabs = document.getElementsByClassName("tab-content");
+    for (let i = 0; i < tabs.length; i++) {
+        tabs[i].style.display = "none";
+    }
+    document.getElementById(tabId).style.display = "block";
+    if (tabId === 'stock-sec') generateStockReport();
+}
+
+// Material Issue सेव करना
+function addIssueRecord() {
+    const record = {
+        project: document.getElementById("iss-project").value,
+        material: document.getElementById("iss-material").value,
+        code: document.getElementById("iss-code").value,
+        qty: Number(document.getElementById("iss-qty").value),
+        engineer: document.getElementById("iss-engineer").value,
+        date: document.getElementById("iss-date").value
+    };
+    if (!record.material || record.qty <= 0) {
+        alert("कृपया सामान का नाम और सही मात्रा (Quantity) भरें!");
+        return;
+    }
+    let issues = JSON.parse(localStorage.getItem("pciIssueRecords") || "[]");
+    issues.push(record);
+    localStorage.setItem("pciIssueRecords", JSON.stringify(issues));
+    renderIssueTable();
+    alert("Material Issue रिकॉर्ड सेव हो गया!");
+}
+
+function renderIssueTable() {
+    const issues = JSON.parse(localStorage.getItem("pciIssueRecords") || "[]");
+    const tbody = document.getElementById("issueTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    issues.forEach(r => {
+        tbody.innerHTML += `<tr>
+            <td style="padding:8px;">${r.project}</td>
+            <td style="padding:8px;">${r.material}</td>
+            <td style="padding:8px;">${r.code}</td>
+            <td style="padding:8px;">${r.qty}</td>
+            <td style="padding:8px;">${r.engineer}</td>
+            <td style="padding:8px;">${r.date}</td>
+        </tr>`;
+    });
+}
+
+// Stock Report बनाना (Inward - Issue)
+function generateStockReport() {
+    const inwards = typeof pciGetRecords === "function" ? pciGetRecords() : [];
+    const issues = JSON.parse(localStorage.getItem("pciIssueRecords") || "[]");
+    const stockMap = {};
+
+    inwards.forEach(item => {
+        const key = (item.code || item.material).toLowerCase();
+        if (!stockMap[key]) stockMap[key] = { material: item.material, code: item.code, inQty: 0, outQty: 0 };
+        stockMap[key].inQty += Number(item.quantity || 0);
+    });
+
+    issues.forEach(item => {
+        const key = (item.code || item.material).toLowerCase();
+        if (!stockMap[key]) stockMap[key] = { material: item.material, code: item.code, inQty: 0, outQty: 0 };
+        stockMap[key].outQty += Number(item.qty || 0);
+    });
+
+    const tbody = document.getElementById("stockTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    Object.values(stockMap).forEach(s => {
+        const balance = s.inQty - s.outQty;
+        tbody.innerHTML += `<tr>
+            <td style="padding:8px;">${s.material}</td>
+            <td style="padding:8px;">${s.code}</td>
+            <td style="padding:8px;">${s.inQty}</td>
+            <td style="padding:8px;">${s.outQty}</td>
+            <td style="padding:8px; font-weight:bold; color:${balance < 5 ? 'red' : 'green'};">${balance}</td>
+        </tr>`;
+    });
+}
+
+// Engineer Details सेव करना
+function addEngineer() {
+    const eng = {
+        name: document.getElementById("eng-name").value,
+        id: document.getElementById("eng-id").value,
+        site: document.getElementById("eng-site").value,
+        phone: document.getElementById("eng-phone").value
+    };
+    if (!eng.name) {
+        alert("कृपया इंजीनियर का नाम भरें!");
+        return;
+    }
+    let engineers = JSON.parse(localStorage.getItem("pciEngineers") || "[]");
+    engineers.push(eng);
+    localStorage.setItem("pciEngineers", JSON.stringify(engineers));
+    renderEngineerTable();
+    alert("इंजीनियर की जानकारी सेव हो गई!");
+}
+
+function renderEngineerTable() {
+    const engineers = JSON.parse(localStorage.getItem("pciEngineers") || "[]");
+    const tbody = document.getElementById("engineerTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    engineers.forEach(e => {
+        tbody.innerHTML += `<tr>
+            <td style="padding:8px;">${e.name}</td>
+            <td style="padding:8px;">${e.id}</td>
+            <td style="padding:8px;">${e.site}</td>
+            <td style="padding:8px;">${e.phone}</td>
+        </tr>`;
+    });
+}
 </body>
 </html>
