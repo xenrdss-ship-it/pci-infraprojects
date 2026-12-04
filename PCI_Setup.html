@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body{font-family:Arial,sans-serif;padding:18px;color:#20364a}
+    h2{color:#0b1f3a;margin-top:0}label{display:block;font-weight:bold;margin:12px 0 5px}
+    input{width:100%;padding:10px;border:1px solid #c5cfd9;border-radius:5px;box-sizing:border-box}
+    button{background:#0b1f3a;color:white;border:0;border-radius:5px;padding:10px 14px;margin-top:16px;cursor:pointer}
+    .note{font-size:12px;color:#596979;line-height:1.5}.status{margin-top:12px;font-weight:bold}
+  </style>
+</head>
+<body>
+  <h2>PCI Secure Login Setup</h2>
+  <p class="note">यह प्रक्रिया केवल एक बार चलेगी। Username पहले से तय हैं: Admin = <b>pciadmin</b>, Store Incharge = <b>pcistore</b>। दोनों के लिए अलग और कम से कम 12 अक्षर के Password बनाएं। Password ChatGPT या किसी अन्य व्यक्ति को न भेजें।</p>
+  <label>Admin Password (Rajendra Singh Rathore)</label>
+  <input id="adminPass" type="password" autocomplete="new-password">
+  <label>Confirm Admin Password</label>
+  <input id="adminConfirm" type="password" autocomplete="new-password">
+  <label>Store Incharge Password (Babli Kumar Verma)</label>
+  <input id="storePass" type="password" autocomplete="new-password">
+  <label>Confirm Store Incharge Password</label>
+  <input id="storeConfirm" type="password" autocomplete="new-password">
+  <button id="saveBtn" onclick="saveAccounts()">Create Secure Accounts</button>
+  <div id="msg" class="status"></div>
+  <script>
+    function saveAccounts(){
+      const a=document.getElementById("adminPass").value, ac=document.getElementById("adminConfirm").value;
+      const s=document.getElementById("storePass").value, sc=document.getElementById("storeConfirm").value;
+      const msg=document.getElementById("msg");
+      if(a!==ac||s!==sc){msg.style.color="#b83227";msg.textContent="दोनों Password और Confirmation एक जैसे होने चाहिए।";return;}
+      if(a.length<12||s.length<12){msg.style.color="#b83227";msg.textContent="दोनों Password कम से कम 12 अक्षर के रखें।";return;}
+      if(a===s){msg.style.color="#b83227";msg.textContent="दोनों Password अलग-अलग रखें।";return;}
+      document.getElementById("saveBtn").disabled=true;msg.textContent="सुरक्षित अकाउंट बनाए जा रहे हैं...";
+      google.script.run.withSuccessHandler(r=>{
+        msg.style.color=r.ok?"#187342":"#b83227";msg.textContent=r.message;
+        if(r.ok){document.getElementById("adminPass").value="";document.getElementById("adminConfirm").value="";document.getElementById("storePass").value="";document.getElementById("storeConfirm").value="";}
+        else document.getElementById("saveBtn").disabled=false;
+      }).withFailureHandler(e=>{msg.style.color="#b83227";msg.textContent=e.message||"Setup असफल।";document.getElementById("saveBtn").disabled=false;}).createInitialUsers(a,s);
+    }
+  </script>
+</body>
+</html>
