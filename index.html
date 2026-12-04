@@ -1,848 +1,624 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCI INFRAPROJECTS LTD</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --blue: #142f52;
+      --gold: #d4ad58;
+      --light: #f4f6fa;
+      --white: #ffffff;
+    }
 
-<title>PCI INFRAPROJECTS LTD</title>
+    * {
+      box-sizing: border-box;
+    }
 
-<style>
-:root {
-  --navy: #0b1f3a;
-  --blue: #142f52;
-  --gold: #d4ad58;
-  --light: #f4f6fa;
-  --white: #ffffff;
-}
+    html {
+      scroll-behavior: smooth;
+    }
 
-* {
-  box-sizing: border-box;
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: var(--light);
+      color: #20364a;
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--light);
-  color: #26364a;
-}
+    header {
+      background: linear-gradient(120deg, #0b1f3a, #173c6a);
+      color: var(--white);
+      padding: 20px;
+      border-bottom: 4px solid var(--gold);
+    }
 
-header {
-  background: linear-gradient(120deg, #091a32, #173c65);
-  color: white;
-  padding: 22px 6%;
-  border-bottom: 4px solid var(--gold);
-}
+    .header-content {
+      max-width: 1150px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-.header-content {
-  max-width: 1150px;
-  margin: auto;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
+    .logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+      padding: 4px;
+    }
 
+    .company h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
 
-<img src="images.webp.jpeg"
-     alt="PCI Infra Projects Logo"
-     class="logo">
+    .company p {
+      margin: 4px 0 0;
+      color: #e2c783;
+      font-size: 14px;
+    }
 
+    nav {
+      background: var(--blue);
+      padding: 12px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-.company h1 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: 1px;
-}
+    nav a {
+      color: var(--white);
+      text-decoration: none;
+      margin: 0 12px;
+      font-weight: bold;
+      font-size: 14px;
+      display: inline-block;
+      padding: 4px 0;
+    }
 
-.company p {
-  margin: 7px 0 0;
-  color: #e2c783;
-  font-size: 14px;
-}
+    nav a:hover {
+      color: var(--gold);
+    }
 
-nav {
-  background: #102945;
-  padding: 14px;
-  text-align: center;
-}
+    main {
+      max-width: 1150px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
 
-nav a {
-  color: white;
-  text-decoration: none;
-  margin: 0 14px;
-  font-size: 14px;
-}
+    .hero {
+      background: linear-gradient(120deg, #102b4c, #244c7d);
+      color: var(--white);
+      padding: 36px 28px;
+      border-radius: 10px;
+      border-left: 6px solid var(--gold);
+      margin-bottom: 24px;
+    }
 
-nav a:hover {
-  color: var(--gold);
-}
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
 
-main {
-  max-width: 1150px;
-  margin: 35px auto;
-  padding: 0 18px;
-}
+    .hero .gold {
+      color: var(--gold);
+    }
 
-.hero {
-  background: linear-gradient(120deg, #102b4c, #244c72);
-  color: white;
-  padding: 48px 35px;
-  border-radius: 14px;
-  border-left: 5px solid var(--gold);
-  margin-bottom: 25px;
-}
+    .hero p {
+      margin: 0;
+      line-height: 1.6;
+      color: #e8eef5;
+    }
 
-.hero h2 {
-  font-size: 30px;
-  margin-top: 0;
-}
+    .card {
+      background: var(--white);
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(10, 31, 58, 0.08);
+      margin-bottom: 24px;
+    }
 
-.hero p {
-  line-height: 1.8;
-  color: #e0e9f4;
-}
+    .section-title {
+      margin: 0 0 16px;
+      color: var(--navy);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 10px;
+      font-size: 20px;
+    }
 
-.gold {
-  color: var(--gold);
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
 
-.card {
-  background: white;
-  padding: 28px;
-  border-radius: 13px;
-  box-shadow: 0 4px 18px #102b5010;
-  margin-bottom: 25px;
-}
+    .tile {
+      background: #f8f9fa;
+      border: 1px solid #d9e0e7;
+      border-bottom: 3px solid var(--gold);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
 
-h2.section-title {
-  color: var(--navy);
-  border-bottom: 2px solid var(--gold);
-  padding-bottom: 12px;
-  margin-top: 0;
-}
+    .tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(11, 31, 58, 0.12);
+    }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 18px;
-}
+    .tile .icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
 
-.tile {
-  background: #f5f7fa;
-  border: 1px solid #e4e9f0;
-  border-bottom: 3px solid var(--gold);
-  padding: 25px 15px;
-  border-radius: 10px;
-  text-align: center;
-  transition: .2s;
-}
+    .tile h3 {
+      margin: 6px 0;
+      color: var(--navy);
+      font-size: 17px;
+    }
 
-.tile:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 15px #102b5020;
-}
+    .tile p {
+      margin: 0;
+      font-size: 13px;
+      color: #5c6b7a;
+    }
 
-.tile .icon {
-  font-size: 35px;
-}
+    .login-box {
+      max-width: 520px;
+      margin: 0 auto;
+    }
 
-.tile h3 {
-  color: var(--navy);
-  margin-bottom: 8px;
-}
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
 
-.tile p {
-  font-size: 13px;
-  color: #66758a;
-}
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #c5cfd9;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+    }
 
-.login-box {
-  max-width: 600px;
-  margin: auto;
-}
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
 
-label {
-  display: block;
-  margin: 14px 0 7px;
-  font-weight: bold;
-}
+    button {
+      background: var(--navy);
+      color: var(--white);
+      border: 1px solid var(--gold);
+      padding: 11px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-right: 8px;
+    }
 
-input, select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ccd5df;
-  border-radius: 7px;
-  font-size: 15px;
-}
+    button:hover {
+      background: var(--blue);
+    }
 
-button {
-  background: var(--navy);
-  color: white;
-  border: 1px solid var(--gold);
-  padding: 13px 25px;
-  border-radius: 7px;
-  margin-top: 18px;
-  cursor: pointer;
-  font-size: 15px;
-}
+    .btn-logout {
+      background: #b83227;
+      border-color: #b83227;
+    }
 
-button:hover {
-  background: #244c72;
-}
+    .btn-logout:hover {
+      background: #96251c;
+    }
 
-footer {
-  background: var(--navy);
-  color: white;
-  text-align: center;
-  padding: 25px 15px;
-  border-top: 3px solid var(--gold);
-}
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
 
-footer p {
-  margin: 7px;
-  color: #dce4ed;
-  font-size: 13px;
-}
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
 
-@media(max-width:600px) {
-  .company h1 {font-size:18px;}
-  .logo {width:52px;height:52px;}
-  nav a {display:inline-block;margin:7px;}
-  .hero {padding:30px 20px;}
-  .hero h2 {font-size:23px;}
-}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    th, td {
+      border: 1px solid #d9e0e7;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #e9eff6;
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid var(--navy);
+    }
+
+    footer {
+      background: var(--navy);
+      color: var(--white);
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+      border-top: 4px solid var(--gold);
+      font-size: 14px;
+    }
+
+    footer p {
+      margin: 4px 0;
+    }
+  </style>
 </head>
-
 <body>
 
-<header>
-  <div class="header-content">
-    <img src="logo.png" alt="PCI Logo" class="logo"
-         onerror="this.style.display='none'">
-
-    <div class="company">
-      <h1>PCI INFRAPROJECTS LTD</h1>
-      <p>Electrical Projects & Store Management System</p>
+  <header>
+    <div class="header-content">
+      <img src="images.webp.jpeg" alt="PCI Infra Projects Logo" class="logo" onerror="this.style.display='none'" />
+      <div class="company">
+        <h1>PCI INFRAPROJECTS LTD</h1>
+        <p>Electrical Projects &amp; Store Management System</p>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
-<nav>
-  <a href="#home">Home / होम</a>
-  <a href="#about">About / परिचय</a>
-  <a href="#services">Services / सुविधाएँ</a>
-  <a href="#login">Login / लॉगिन</a>
-</nav>
+  <nav>
+    <a href="#home">Home / होम</a>
+    <a href="#about">About / परिचय</a>
+    <a href="#services">Services / सुविधाएँ</a>
+    <a href="#login-section">Login / लॉगिन</a>
+  </nav>
 
-<main>
-
-<section class="hero" id="home">
-  <h2>Welcome to <span class="gold">PCI INFRA</span></h2>
-  <p>
-    आपकी अपनी कंपनी के डिजिटल पोर्टल में स्वागत है।
-    Welcome to PCI INFRAPROJECTS LTD.
-  </p>
-  <p>
-    Electrical Projects | Material Management | Stock Monitoring
-  </p>
-</section>
-
-<section class="card" id="about">
-  <h2 class="section-title">About Us / हमारे बारे में</h2>
-  <p>
-    PCI INFRAPROJECTS LTD का यह पोर्टल कंपनी के
-    Electrical Projects और Store Management के रिकॉर्ड
-    को डिजिटल रूप से व्यवस्थित करने के लिए बनाया जा रहा है।
-  </p>
-  <p>
-    This portal is designed to organize company project
-    and material management activities.
-  </p>
-</section>
-
-<section class="card" id="services">
-  <h2 class="section-title">Our System / हमारे सिस्टम की सुविधाएँ</h2>
-
-  <div class="grid">
-
-    <div class="tile">
-      <div class="icon">📦</div>
-      <h3>Material Inward</h3>
-      <p>सामान प्राप्त करने का रिकॉर्ड</p>
-      <p>Material Receiving Records</p>
-    </div>
-
-    <div class="tile">
-      <div class="icon">📤</div>
-      <h3>Material Issue</h3>
-      <p>सामान जारी करने का रिकॉर्ड</p>
-      <p>Material Issue Records</p>
-    </div>
-
-    <div class="tile">
-      <div class="icon">📊</div>
-      <h3>Stock Report</h3>
-      <p>उपलब्ध स्टॉक की जानकारी</p>
-      <p>Available Stock Information</p>
-    </div>
-
-    <div class="tile">
-      <div class="icon">👷</div>
-      <h3>Engineer Details</h3>
-      <p>इंजीनियर की जानकारी</p>
-      <p>Engineer Information</p>
-    </div>
-
-  </div>
-</section>
-
-<section class="card login-box" id="login">
-  <h2 class="section-title">User Login / यूज़र लॉगिन</h2>
-
-  <label>User Type / यूज़र का प्रकार</label>
-  <select id="role">
-    <option value="">Select User</option>
-    <option>Admin</option>
-    <option>Store Incharge</option>
-  </select>
-
-  <label>Username</label>
-  <input id="username" placeholder="Enter Username">
-
-  <label>Password</label>
-  <input id="password" type="password"
-         placeholder="Enter Password">
-
-  <button onclick="login()">Login / लॉगिन</button>
-
-  <p id="message"></p>
-</section>
-
-<section class="card" id="excel">
-  <h2 class="section-title">
-    Excel Management / एक्सेल मैनेजमेंट
-  </h2>
-
-  <p>Upload Material Records from Excel</p>
-
-  <input
-    type="file"
-    id="excelFile"
-    accept=".xlsx,.xls"
-  >
-
-  <button type="button" onclick="pciImportExcel()">
-    Upload Excel / एक्सेल अपलोड करें
-  </button>
-
-  <button type="button" onclick="pciExportExcel()">
-    Download Excel / एक्सेल डाउनलोड करें
-  </button>
-
-  <button type="button" onclick="pciDownloadTemplate()">
-    Download Template / टेम्पलेट डाउनलोड करें
-  </button>
-<div id="dashboard-area" style="display:none;">
-    <div style="text-align:right; margin-bottom:10px;">
-        <span id="welcome-role" style="font-weight:bold; color:#0b1f3a; margin-right:15px;"></span>
-        <button onclick="logout()" style="background:#d9534f; padding:8px 15px;">Logout / लॉगआउट</button>
-    </div>
-
-    <!-- 1. Material Inward (आपका Excel और सामान्य रिकॉर्ड यहाँ दिखेगा) -->
-    <section class="card tab-content" id="inward-sec">
-        <h2 class="section-title">Material Inward / सामान प्राप्त रिकॉर्ड</h2>
-        <p>नीचे दिए गए Excel Management से फाइल अपलोड करें या रिकॉर्ड देखें।</p>
+  <main>
+    <section class="hero" id="home">
+      <h2>Welcome to <span class="gold">PCI INFRA</span></h2>
+      <p>
+        आपकी कंपनी के डिजिटल पोर्टल में स्वागत है। यह पोर्टल Electrical Projects और Store Material Management के रिकॉर्ड को व्यवस्थित रखने के लिए बनाया गया है।
+      </p>
     </section>
 
-    <!-- 2. Material Issue (सामान जारी करने का फॉर्म) -->
-    <section class="card tab-content" id="issue-sec" style="display:none;">
+    <section class="card" id="about">
+      <h2 class="section-title">About Us / हमारे बारे में</h2>
+      <p>
+        <strong>PCI INFRAPROJECTS LTD</strong> का यह पोर्टल कंपनी के Electrical Projects और Store Management के कार्यों को सरल और पारदर्शी बनाने के लिए तैयार किया गया है।
+      </p>
+    </section>
+
+    <section class="card" id="services">
+      <h2 class="section-title">Our System / हमारे सिस्टम की सुविधाएँ</h2>
+      <div class="grid">
+        <div class="tile" onclick="openModule('inward-module')">
+          <div class="icon">📥</div>
+          <h3>Material Inward</h3>
+          <p>सामान प्राप्त करने का रिकॉर्ड व Excel</p>
+        </div>
+        <div class="tile" onclick="openModule('issue-module')">
+          <div class="icon">📤</div>
+          <h3>Material Issue</h3>
+          <p>सामान जारी करने का रिकॉर्ड</p>
+        </div>
+        <div class="tile" onclick="openModule('stock-module')">
+          <div class="icon">📊</div>
+          <h3>Stock Report</h3>
+          <p>उपलब्ध स्टॉक की जानकारी</p>
+        </div>
+        <div class="tile" onclick="openModule('engineer-module')">
+          <div class="icon">👷</div>
+          <h3>Engineer Details</h3>
+          <p>इंजीनियर की जानकारी</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Login Section -->
+    <section class="card" id="login-section">
+      <h2 class="section-title">User Login / यूज़र लॉगिन</h2>
+      <div class="login-box" id="login-box">
+        <label for="userRole">User Type / यूज़र का प्रकार</label>
+        <select id="userRole">
+          <option value="">-- Select User --</option>
+          <option value="Admin">Admin</option>
+          <option value="Store Incharge">Store Incharge</option>
+        </select>
+
+        <label for="username">Username / यूज़रनेम</label>
+        <input type="text" id="username" placeholder="Enter Username (admin या store)" />
+
+        <label for="password">Password / पासवर्ड</label>
+        <input type="password" id="password" placeholder="Enter Password" />
+
+        <button type="button" onclick="handleLogin()">Login / लॉगिन</button>
+        <p id="loginMessage" style="margin-top: 12px; font-weight: bold;"></p>
+        <p style="font-size: 12px; color: #666; margin-top: 8px;">
+          डेमो लॉगिन: Admin (<code>admin</code> / <code>admin123</code>) | Store Incharge (<code>store</code> / <code>store123</code>)
+        </p>
+      </div>
+    </section>
+
+    <!-- Logged-in Workspace -->
+    <div id="workspace" style="display: none;">
+      <div class="topbar">
+        <div>
+          <strong id="activeUserLabel">Logged In</strong>
+        </div>
+        <div>
+          <button type="button" onclick="openModule('inward-module')">Material Inward</button>
+          <button type="button" onclick="openModule('issue-module')">Material Issue</button>
+          <button type="button" onclick="openModule('stock-module')">Stock Report</button>
+          <button type="button" onclick="openModule('engineer-module')">Engineer Details</button>
+          <button type="button" class="btn-logout" onclick="handleLogout()">Logout / लॉगआउट</button>
+        </div>
+      </div>
+
+      <!-- 1. Material Inward & Excel -->
+      <section class="card module-box" id="inward-module">
+        <h2 class="section-title">Material Inward &amp; Excel Management / सामान आवक व एक्सेल</h2>
+
+        <div class="form-grid">
+          <input type="text" id="in-project" placeholder="Project / प्रोजेक्ट" />
+          <input type="text" id="in-material" placeholder="Material / सामान का नाम" />
+          <input type="text" id="in-code" placeholder="Code / कोड" />
+          <input type="number" id="in-qty" placeholder="Quantity / मात्रा" min="1" />
+          <input type="text" id="in-unit" placeholder="Unit (Nos, Meter, Kg)" />
+          <input type="text" id="in-supplier" placeholder="Supplier / सप्लायर" />
+          <input type="date" id="in-date" />
+        </div>
+        <button type="button" onclick="addInwardManual()">Add Inward Record / रिकॉर्ड जोड़ें</button>
+
+        <hr style="margin: 22px 0; border: 0; border-top: 1px solid #e2e8f0;" />
+
+        <label for="excelFile">Upload Excel (.xlsx / .csv) / एक्सेल अपलोड करें</label>
+        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+        <br />
+        <button type="button" onclick="uploadExcelFile()">Upload Excel / एक्सेल अपलोड करें</button>
+        <button type="button" onclick="downloadExcelRecords()">Download Excel / एक्सेल डाउनलोड करें</button>
+        <button type="button" onclick="downloadSampleTemplate()">Download Template / टेम्पलेट डाउनलोड करें</button>
+        <p id="excelStatus" style="margin-top: 10px; font-weight: bold; color: green;"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Material</th>
+                <th>Code</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Supplier</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="inwardTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Material Issue -->
+      <section class="card module-box" id="issue-module" style="display: none;">
         <h2 class="section-title">Material Issue / सामान जारी करें</h2>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-            <input type="text" id="iss-project" placeholder="Project Name / प्रोजेक्ट">
-            <input type="text" id="iss-material" placeholder="Material Name / सामान का नाम">
-            <input type="text" id="iss-code" placeholder="Material Code / कोड">
-            <input type="number" id="iss-qty" placeholder="Quantity / मात्रा">
-            <input type="text" id="iss-engineer" placeholder="Issued To (Engineer) / इंजीनियर का नाम">
-            <input type="date" id="iss-date">
+        <div class="form-grid">
+          <input type="text" id="iss-project" placeholder="Project / प्रोजेक्ट" />
+          <input type="text" id="iss-material" placeholder="Material / सामान का नाम" />
+          <input type="text" id="iss-code" placeholder="Code / कोड" />
+          <input type="number" id="iss-qty" placeholder="Issued Quantity / मात्रा" min="1" />
+          <input type="text" id="iss-engineer" placeholder="Engineer Name / इंजीनियर का नाम" />
+          <input type="date" id="iss-date" />
         </div>
-        <button onclick="addIssueRecord()">Issue Material / सामान जारी करें</button>
-        
-        <div style="overflow-x:auto; margin-top:20px;">
-            <table border="1" style="width:100%; border-collapse:collapse; text-align:left;">
-                <thead style="background:#0b1f3a; color:white;">
-                    <tr>
-                        <th style="padding:8px;">Project</th>
-                        <th style="padding:8px;">Material</th>
-                        <th style="padding:8px;">Code</th>
-                        <th style="padding:8px;">Issued Qty</th>
-                        <th style="padding:8px;">Engineer</th>
-                        <th style="padding:8px;">Date</th>
-                    </tr>
-                </thead>
-                <tbody id="issueTableBody"></tbody>
-            </table>
-        </div>
-    </section>
+        <button type="button" onclick="addIssueRecord()">Issue Material / सामान जारी करें</button>
 
-    <!-- 3. Stock Report (ऑटोमैटिक बचा हुआ स्टॉक) -->
-    <section class="card tab-content" id="stock-sec" style="display:none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Material</th>
+                <th>Code</th>
+                <th>Issued Qty</th>
+                <th>Engineer</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="issueTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Stock Report -->
+      <section class="card module-box" id="stock-module" style="display: none;">
         <h2 class="section-title">Stock Report / उपलब्ध स्टॉक रिपोर्ट</h2>
-        <button onclick="generateStockReport()" style="margin-bottom:15px;">Refresh Stock / स्टॉक अपडेट करें</button>
-        <div style="overflow-x:auto;">
-            <table border="1" style="width:100%; border-collapse:collapse; text-align:left;">
-                <thead style="background:#0b1f3a; color:white;">
-                    <tr>
-                        <th style="padding:8px;">Material</th>
-                        <th style="padding:8px;">Code</th>
-                        <th style="padding:8px;">Total Inward (आया)</th>
-                        <th style="padding:8px;">Total Issued (गया)</th>
-                        <th style="padding:8px;">Available Stock (बचा हुआ)</th>
-                    </tr>
-                </thead>
-                <tbody id="stockTableBody"></tbody>
-            </table>
+        <button type="button" onclick="renderStockReport()">Refresh Stock / स्टॉक रीफ्रेश करें</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Code</th>
+                <th>Total Inward</th>
+                <th>Total Issued</th>
+                <th>Available Stock</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
         </div>
-    </section>
+      </section>
 
-    <!-- 4. Engineer Details -->
-    <section class="card tab-content" id="engineer-sec" style="display:none;">
+      <!-- 4. Engineer Details -->
+      <section class="card module-box" id="engineer-module" style="display: none;">
         <h2 class="section-title">Engineer Details / इंजीनियर की जानकारी</h2>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-            <input type="text" id="eng-name" placeholder="Engineer Name / नाम">
-            <input type="text" id="eng-id" placeholder="Employee ID / आईडी">
-            <input type="text" id="eng-site" placeholder="Assigned Site / प्रोजेक्ट साइट">
-            <input type="text" id="eng-phone" placeholder="Mobile Number / मोबाइल नंबर">
+        <div class="form-grid">
+          <input type="text" id="eng-name" placeholder="Engineer Name / नाम" />
+          <input type="text" id="eng-id" placeholder="Employee ID / आईडी" />
+          <input type="text" id="eng-site" placeholder="Project Site / साइट" />
+          <input type="text" id="eng-phone" placeholder="Mobile No. / मोबाइल नंबर" />
         </div>
-        <button onclick="addEngineer()">Save Engineer / इंजीनियर जोड़ें</button>
-        
-        <div style="overflow-x:auto; margin-top:20px;">
-            <table border="1" style="width:100%; border-collapse:collapse; text-align:left;">
-                <thead style="background:#0b1f3a; color:white;">
-                    <tr>
-                        <th style="padding:8px;">Name</th>
-                        <th style="padding:8px;">Employee ID</th>
-                        <th style="padding:8px;">Site</th>
-                        <th style="padding:8px;">Mobile</th>
-                    </tr>
-                </thead>
-                <tbody id="engineerTableBody"></tbody>
-            </table>
+        <button type="button" onclick="addEngineer()">Save Engineer / इंजीनियर जोड़ें</button>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Employee ID</th>
+                <th>Site</th>
+                <th>Mobile</th>
+              </tr>
+            </thead>
+            <tbody id="engineerTableBody"></tbody>
+          </table>
         </div>
-    </section>
-  <p id="excelMessage"></p>
+      </section>
+    </div>
+  </main>
 
-  <h3>Material Records / सामान का रिकॉर्ड</h3>
+  <footer>
+    <p><strong>PCI INFRAPROJECTS LTD</strong></p>
+    <p>Electrical Projects &amp; Store Management System</p>
+    <p>© 2026 PCI INFRAPROJECTS LTD. All Rights Reserved.</p>
+  </footer>
 
-  <div style="overflow-x:auto">
-    <table border="1" cellpadding="9"
-           cellspacing="0" width="100%">
-      <thead>
-        <tr>
-          <th>Project</th>
-          <th>Material</th>
-          <th>Code</th>
-          <th>Quantity</th>
-          <th>Unit</th>
-          <th>Supplier</th>
-          <th>Date</th>
-        </tr>
-      </thead>
-      <tbody id="excelRecords"></tbody>
-    </table>
-  </div>
-</section>
+  <script>
+    const CREDENTIALS = {
+      "Admin": { username: "admin", password: "admin123" },
+      "Store Incharge": { username: "store", password: "store123" }
+    };
 
-</main>
+    const STORAGE_KEYS = {
+      role: "pci_logged_role",
+      inward: "pci_inward_records",
+      issue: "pci_issue_records",
+      engineers: "pci_engineers"
+    };
 
-<footer>
-  <h3>PCI INFRAPROJECTS LTD</h3>
-  <p>Electrical Projects & Store Management System</p>
-  <p>© 2026 PCI INFRAPROJECTS LTD. All Rights Reserved.</p>
-</footer>
-
-<script>
-// डिफ़ॉल्ट यूज़रनेम और पासवर्ड सेट करें
-const users = {
-    "Admin": { user: "admin", pass: "admin123" },
-    "Store Incharge": { user: "store", pass: "store123" }
-};
-
-function login() {
-    const role = document.getElementById("role").value;
-    const username = document.getElementById("username").value.trim();
-    const password = document.getElementById("password").value.trim();
-    const msg = document.getElementById("message");
-
-    if (!role || role === "Select User") {
-        msg.style.color = "red";
-        msg.textContent = "कृपया User Type चुनें (Admin या Store Incharge)";
-        return;
+    function getList(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "[]");
+      } catch (e) {
+        return [];
+      }
     }
 
-    if (users[role] && users[role].user === username && users[role].pass === password) {
+    function setList(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function handleLogin() {
+      const role = document.getElementById("userRole").value;
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("loginMessage");
+
+      if (!role) {
+        msg.style.color = "red";
+        msg.textContent = "कृपया User Type (Admin या Store Incharge) चुनें।";
+        return;
+      }
+
+      const valid = CREDENTIALS[role];
+      if (valid && valid.username === username && valid.password === password) {
+        localStorage.setItem(STORAGE_KEYS.role, role);
         msg.style.color = "green";
         msg.textContent = role + " के रूप में लॉगिन सफल!";
-        
-        // लॉगिन होने के बाद डैशबोर्ड सेक्शन दिखाएं
-        localStorage.setItem("loggedInRole", role);
-        document.getElementById("login").style.display = "none";
-        document.getElementById("dashboard-area").style.display = "block";
-    } else {
+        applyAuthState();
+        document.getElementById("workspace").scrollIntoView();
+      } else {
         msg.style.color = "red";
         msg.textContent = "गलत Username या Password!";
+      }
     }
-} {
-  document.getElementById("message").textContent =
-  "Secure Login Setup Pending. सुरक्षित लॉगिन का सेटअप अभी बाकी है।";
-}
-function pciGetRecords() {
-  return JSON.parse(
-    localStorage.getItem("pciInwardRecords") || "[]"
-  );
-}
 
-function pciSaveRecords(records) {
-  localStorage.setItem(
-    "pciInwardRecords",
-    JSON.stringify(records)
-  );
-}
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.role);
+      applyAuthState();
+      document.getElementById("login-section").scrollIntoView();
+    }
 
-function pciRefreshExcelTable() {
-  const records = pciGetRecords();
-  const tbody = document.getElementById("excelRecords");
+    function applyAuthState() {
+      const role = localStorage.getItem(STORAGE_KEYS.role);
+      const loginBox = document.getElementById("login-box");
+      const workspace = document.getElementById("workspace");
+      const activeLabel = document.getElementById("activeUserLabel");
 
-  if (!tbody) return;
+      if (role) {
+        loginBox.style.display = "none";
+        workspace.style.display = "block";
+        activeLabel.textContent = "Logged in as: " + role;
+        renderAllTables();
+      } else {
+        loginBox.style.display = "block";
+        workspace.style.display = "none";
+      }
+    }
 
-  tbody.innerHTML = "";
-
-  records.forEach(r => {
-    const tr = document.createElement("tr");
-
-    [
-      r.project, r.material, r.code,
-      r.quantity, r.unit, r.supplier, r.date
-    ].forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value ?? "";
-      tr.appendChild(td);
-    });
-
-    tbody.appendChild(tr);
-  });
-}
-
-function pciDownloadTemplate() {
-  if (typeof XLSX === "undefined") {
-    alert("Excel library load नहीं हुई।");
-    return;
-  }
-
-  const headers = [[
-    "Project", "Material", "Code",
-    "Quantity", "Unit", "Supplier", "Date"
-  ]];
-
-  const ws = XLSX.utils.aoa_to_sheet(headers);
-  const wb = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    wb, ws, "Material Records"
-  );
-
-  XLSX.writeFile(wb, "PCI_Material_Template.xlsx");
-}
-
-function pciExportExcel() {
-  if (typeof XLSX === "undefined") {
-    alert("Excel library load नहीं हुई।");
-    return;
-  }
-
-  const records = pciGetRecords();
-
-  if (records.length === 0) {
-    alert("Download करने के लिए कोई रिकॉर्ड नहीं है।");
-    return;
-  }
-
-  const data = records.map(r => ({
-    Project: r.project || "",
-    Material: r.material || "",
-    Code: r.code || "",
-    Quantity: r.quantity || 0,
-    Unit: r.unit || "",
-    Supplier: r.supplier || "",
-    Date: r.date || ""
-  }));
-
-  const ws = XLSX.utils.json_to_sheet(data);
-  const wb = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    wb, ws, "Material Records"
-  );
-
-  XLSX.writeFile(wb, "PCI_Material_Records.xlsx");
-}
-
-function pciImportExcel() {
-  if (typeof XLSX === "undefined") {
-    alert("Excel library load नहीं हुई।");
-    return;
-  }
-
-  const file = document.getElementById("excelFile").files[0];
-
-  if (!file) {
-    alert("पहले Excel File चुनें।");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-    try {
-      const wb = XLSX.read(e.target.result, {
-        type: "array",
-        cellDates: true
-      });
-
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-
-      const rows = XLSX.utils.sheet_to_json(sheet, {
-        defval: ""
-      });
-
-      if (rows.length === 0) {
-        alert("Excel में कोई रिकॉर्ड नहीं मिला।");
+    function openModule(moduleId) {
+      const role = localStorage.getItem(STORAGE_KEYS.role);
+      if (!role) {
+        alert("कृपया पहले Admin या Store Incharge से Login करें!");
+        document.getElementById("login-section").scrollIntoView();
         return;
       }
 
-      const imported = [];
+      const modules = document.querySelectorAll(".module-box");
+      modules.forEach(box => {
+        box.style.display = "none";
+      });
 
-      rows.forEach(row => {
-        const obj = {};
-
-        Object.keys(row).forEach(key => {
-          obj[key.trim().toLowerCase()] = row[key];
-        });
-
-        const get = (...names) => {
-          for (const name of names) {
-            const value = obj[name.toLowerCase()];
-            if (value !== undefined && value !== "") {
-              return value;
-            }
-          }
-          return "";
-        };
-
-        let date = get("date", "received date");
-
-        if (date instanceof Date) {
-          date = date.toISOString().slice(0, 10);
-        } else if (typeof date === "number") {
-          const parsed = XLSX.SSF.parse_date_code(date);
-          if (parsed) {
-            date = [
-              parsed.y,
-              String(parsed.m).padStart(2, "0"),
-              String(parsed.d).padStart(2, "0")
-            ].join("-");
-          }
+      const target = document.getElementById(moduleId);
+      if (target) {
+        target.style.display = "block";
+        if (moduleId === "stock-module") {
+          renderStockReport();
         }
+        target.scrollIntoView();
+      }
+    }
 
-        const record = {
-          project: String(get("project", "project name")),
-          material: String(get("material", "material name")),
-          code: String(get("code", "material code")),
-          quantity: Number(get("quantity")),
-          unit: String(get("unit")),
-          supplier: String(get("supplier", "supplier name")),
-          date: String(date)
-        };
+    function addInwardManual() {
+      const record = {
+        project: document.getElementById("in-project").value.trim(),
+        material: document.getElementById("in-material").value.trim(),
+        code: document.getElementById("in-code").value.trim(),
+        quantity: Number(document.getElementById("in-qty").value),
+        unit: document.getElementById("in-unit").value.trim(),
+        supplier: document.getElementById("in-supplier").value.trim(),
+        date: document.getElementById("in-date").value
+      };
 
-        if (
-          record.material.trim() &&
-          Number.isFinite(record.quantity) &&
-          record.quantity > 0 &&
-          record.unit.trim()
-        ) {
-          imported.push(record);
-        }
-      });
-
-      if (imported.length === 0) {
-        alert("कोई सही रिकॉर्ड नहीं मिला। Excel Template का उपयोग करें।");
+      if (!record.material || !record.quantity || record.quantity <= 0) {
+        alert("कृपया Material और सही Quantity भरें।");
         return;
       }
 
-      const existing = pciGetRecords();
-
-      pciSaveRecords([...existing, ...imported]);
-
-      pciRefreshExcelTable();
-
-      if (typeof showInwardRecords === "function") {
-        showInwardRecords();
-      }
-
-      document.getElementById("excelMessage").textContent =
-        imported.length + " Records Successfully Imported!";
-
-      document.getElementById("excelFile").value = "";
-
-    } catch (error) {
-      alert("Excel File पढ़ने में समस्या हुई। सही XLSX फाइल चुनें।");
-    }
-  };
-
-  reader.readAsArrayBuffer(file);
-}
-}
-pciRefreshExcelTable();
-
-</script>
-  login()
-  // पेज लोड होते ही चेक करें कि यूज़र पहले से लॉगिन है या नहीं
-window.onload = function() {
-    const savedRole = localStorage.getItem("loggedInRole");
-    if (savedRole) {
-        document.getElementById("login").style.display = "none";
-        document.getElementById("dashboard-area").style.display = "block";
-        document.getElementById("welcome-role").textContent = "Logged in as: " + savedRole;
-    }
-    renderIssueTable();
-    renderEngineerTable();
-    generateStockReport();
-};
-
-function logout() {
-    localStorage.removeItem("loggedInRole");
-    location.reload();
-}
-
-// कार्ड पर क्लिक करने पर सही सेक्शन खोलने के लिए
-function openTab(tabId) {
-    if (!localStorage.getItem("loggedInRole")) {
-        alert("कृपया पहले नीचे जाकर Admin या Store Incharge से Login करें!");
-        document.getElementById("login").scrollIntoView();
-        return;
-    }
-    const tabs = document.getElementsByClassName("tab-content");
-    for (let i = 0; i < tabs.length; i++) {
-        tabs[i].style.display = "none";
-    }
-    document.getElementById(tabId).style.display = "block";
-    if (tabId === 'stock-sec') generateStockReport();
-}
-
-// Material Issue सेव करना
-function addIssueRecord() {
-    const record = {
-        project: document.getElementById("iss-project").value,
-        material: document.getElementById("iss-material").value,
-        code: document.getElementById("iss-code").value,
-        qty: Number(document.getElementById("iss-qty").value),
-        engineer: document.getElementById("iss-engineer").value,
-        date: document.getElementById("iss-date").value
-    };
-    if (!record.material || record.qty <= 0) {
-        alert("कृपया सामान का नाम और सही मात्रा (Quantity) भरें!");
-        return;
-    }
-    let issues = JSON.parse(localStorage.getItem("pciIssueRecords") || "[]");
-    issues.push(record);
-    localStorage.setItem("pciIssueRecords", JSON.stringify(issues));
-    renderIssueTable();
-    alert("Material Issue रिकॉर्ड सेव हो गया!");
-}
-
-function renderIssueTable() {
-    const issues = JSON.parse(localStorage.getItem("pciIssueRecords") || "[]");
-    const tbody = document.getElementById("issueTableBody");
-    if (!tbody) return;
-    tbody.innerHTML = "";
-    issues.forEach(r => {
-        tbody.innerHTML += `<tr>
-            <td style="padding:8px;">${r.project}</td>
-            <td style="padding:8px;">${r.material}</td>
-            <td style="padding:8px;">${r.code}</td>
-            <td style="padding:8px;">${r.qty}</td>
-            <td style="padding:8px;">${r.engineer}</td>
-            <td style="padding:8px;">${r.date}</td>
-        </tr>`;
-    });
-}
-
-// Stock Report बनाना (Inward - Issue)
-function generateStockReport() {
-    const inwards = typeof pciGetRecords === "function" ? pciGetRecords() : [];
-    const issues = JSON.parse(localStorage.getItem("pciIssueRecords") || "[]");
-    const stockMap = {};
-
-    inwards.forEach(item => {
-        const key = (item.code || item.material).toLowerCase();
-        if (!stockMap[key]) stockMap[key] = { material: item.material, code: item.code, inQty: 0, outQty: 0 };
-        stockMap[key].inQty += Number(item.quantity || 0);
-    });
-
-    issues.forEach(item => {
-        const key = (item.code || item.material).toLowerCase();
-        if (!stockMap[key]) stockMap[key] = { material: item.material, code: item.code, inQty: 0, outQty: 0 };
-        stockMap[key].outQty += Number(item.qty || 0);
-    });
-
-    const tbody = document.getElementById("stockTableBody");
-    if (!tbody) return;
-    tbody.innerHTML = "";
-    Object.values(stockMap).forEach(s => {
-        const balance = s.inQty - s.outQty;
-        tbody.innerHTML += `<tr>
-            <td style="padding:8px;">${s.material}</td>
-            <td style="padding:8px;">${s.code}</td>
-            <td style="padding:8px;">${s.inQty}</td>
-            <td style="padding:8px;">${s.outQty}</td>
-            <td style="padding:8px; font-weight:bold; color:${balance < 5 ? 'red' : 'green'};">${balance}</td>
-        </tr>`;
-    });
-}
-
-// Engineer Details सेव करना
-function addEngineer() {
-    const eng = {
-        name: document.getElementById("eng-name").value,
-        id: document.getElementById("eng-id").value,
-        site: document.getElementById("eng-site").value,
-        phone: document.getElementById("eng-phone").value
-    };
-    if (!eng.name) {
-        alert("कृपया इंजीनियर का नाम भरें!");
-        return;
-    }
-    let engineers = JSON.parse(localStorage.getItem("pciEngineers") || "[]");
-    engineers.push(eng);
-    localStorage.setItem("pciEngineers", JSON.stringify(engineers));
-    renderEngineerTable();
-    alert("इंजीनियर की जानकारी सेव हो गई!");
-}
-
-function renderEngineerTable() {
-    const engineers = JSON.parse(localStorage.getItem("pciEngineers") || "[]");
-    const tbody = document.getElementById("engineerTableBody");
-    if (!tbody) return;
-    tbody.innerHTML = "";
-    engineers.forEach(e => {
-        tbody.innerHTML += `<tr>
-            <td style="padding:8px;">${e.name}</td>
-            <td style="padding:8px;">${e.id}</td>
-            <td style="padding:8px;">${e.site}</td>
-            <td style="padding:8px;">${e.phone}</td>
-        </tr>`;
-    });
-}
-</body>
-</html>
+      const list = getList
