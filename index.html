@@ -212,6 +212,7 @@ footer p {
   .hero h2 {font-size:23px;}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
 <body>
@@ -319,6 +320,54 @@ footer p {
   <p id="message"></p>
 </section>
 
+<section class="card" id="excel">
+  <h2 class="section-title">
+    Excel Management / एक्सेल मैनेजमेंट
+  </h2>
+
+  <p>Upload Material Records from Excel</p>
+
+  <input
+    type="file"
+    id="excelFile"
+    accept=".xlsx,.xls"
+  >
+
+  <button type="button" onclick="pciImportExcel()">
+    Upload Excel / एक्सेल अपलोड करें
+  </button>
+
+  <button type="button" onclick="pciExportExcel()">
+    Download Excel / एक्सेल डाउनलोड करें
+  </button>
+
+  <button type="button" onclick="pciDownloadTemplate()">
+    Download Template / टेम्पलेट डाउनलोड करें
+  </button>
+
+  <p id="excelMessage"></p>
+
+  <h3>Material Records / सामान का रिकॉर्ड</h3>
+
+  <div style="overflow-x:auto">
+    <table border="1" cellpadding="9"
+           cellspacing="0" width="100%">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Material</th>
+          <th>Code</th>
+          <th>Quantity</th>
+          <th>Unit</th>
+          <th>Supplier</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="excelRecords"></tbody>
+    </table>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -331,7 +380,215 @@ footer p {
 function login() {
   document.getElementById("message").textContent =
   "Secure Login Setup Pending. सुरक्षित लॉगिन का सेटअप अभी बाकी है।";
+
+function pciGetRecords() {
+  return JSON.parse(
+    localStorage.getItem("pciInwardRecords") || "[]"
+  );
 }
+
+function pciSaveRecords(records) {
+  localStorage.setItem(
+    "pciInwardRecords",
+    JSON.stringify(records)
+  );
+}
+
+function pciRefreshExcelTable() {
+  const records = pciGetRecords();
+  const tbody = document.getElementById("excelRecords");
+
+  if (!tbody) return;
+
+  tbody.innerHTML = "";
+
+  records.forEach(r => {
+    const tr = document.createElement("tr");
+
+    [
+      r.project, r.material, r.code,
+      r.quantity, r.unit, r.supplier, r.date
+    ].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value ?? "";
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function pciDownloadTemplate() {
+  if (typeof XLSX === "undefined") {
+    alert("Excel library load नहीं हुई।");
+    return;
+  }
+
+  const headers = [[
+    "Project", "Material", "Code",
+    "Quantity", "Unit", "Supplier", "Date"
+  ]];
+
+  const ws = XLSX.utils.aoa_to_sheet(headers);
+  const wb = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    wb, ws, "Material Records"
+  );
+
+  XLSX.writeFile(wb, "PCI_Material_Template.xlsx");
+}
+
+function pciExportExcel() {
+  if (typeof XLSX === "undefined") {
+    alert("Excel library load नहीं हुई।");
+    return;
+  }
+
+  const records = pciGetRecords();
+
+  if (records.length === 0) {
+    alert("Download करने के लिए कोई रिकॉर्ड नहीं है।");
+    return;
+  }
+
+  const data = records.map(r => ({
+    Project: r.project || "",
+    Material: r.material || "",
+    Code: r.code || "",
+    Quantity: r.quantity || 0,
+    Unit: r.unit || "",
+    Supplier: r.supplier || "",
+    Date: r.date || ""
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    wb, ws, "Material Records"
+  );
+
+  XLSX.writeFile(wb, "PCI_Material_Records.xlsx");
+}
+
+function pciImportExcel() {
+  if (typeof XLSX === "undefined") {
+    alert("Excel library load नहीं हुई।");
+    return;
+  }
+
+  const file = document.getElementById("excelFile").files[0];
+
+  if (!file) {
+    alert("पहले Excel File चुनें।");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, {
+        type: "array",
+        cellDates: true
+      });
+
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+
+      const rows = XLSX.utils.sheet_to_json(sheet, {
+        defval: ""
+      });
+
+      if (rows.length === 0) {
+        alert("Excel में कोई रिकॉर्ड नहीं मिला।");
+        return;
+      }
+
+      const imported = [];
+
+      rows.forEach(row => {
+        const obj = {};
+
+        Object.keys(row).forEach(key => {
+          obj[key.trim().toLowerCase()] = row[key];
+        });
+
+        const get = (...names) => {
+          for (const name of names) {
+            const value = obj[name.toLowerCase()];
+            if (value !== undefined && value !== "") {
+              return value;
+            }
+          }
+          return "";
+        };
+
+        let date = get("date", "received date");
+
+        if (date instanceof Date) {
+          date = date.toISOString().slice(0, 10);
+        } else if (typeof date === "number") {
+          const parsed = XLSX.SSF.parse_date_code(date);
+          if (parsed) {
+            date = [
+              parsed.y,
+              String(parsed.m).padStart(2, "0"),
+              String(parsed.d).padStart(2, "0")
+            ].join("-");
+          }
+        }
+
+        const record = {
+          project: String(get("project", "project name")),
+          material: String(get("material", "material name")),
+          code: String(get("code", "material code")),
+          quantity: Number(get("quantity")),
+          unit: String(get("unit")),
+          supplier: String(get("supplier", "supplier name")),
+          date: String(date)
+        };
+
+        if (
+          record.material.trim() &&
+          Number.isFinite(record.quantity) &&
+          record.quantity > 0 &&
+          record.unit.trim()
+        ) {
+          imported.push(record);
+        }
+      });
+
+      if (imported.length === 0) {
+        alert("कोई सही रिकॉर्ड नहीं मिला। Excel Template का उपयोग करें।");
+        return;
+      }
+
+      const existing = pciGetRecords();
+
+      pciSaveRecords([...existing, ...imported]);
+
+      pciRefreshExcelTable();
+
+      if (typeof showInwardRecords === "function") {
+        showInwardRecords();
+      }
+
+      document.getElementById("excelMessage").textContent =
+        imported.length + " Records Successfully Imported!";
+
+      document.getElementById("excelFile").value = "";
+
+    } catch (error) {
+      alert("Excel File पढ़ने में समस्या हुई। सही XLSX फाइल चुनें।");
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+pciRefreshExcelTable();
+
 </script>
 
 </body>
