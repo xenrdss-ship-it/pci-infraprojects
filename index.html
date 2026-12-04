@@ -380,7 +380,7 @@ footer p {
 function login() {
   document.getElementById("message").textContent =
   "Secure Login Setup Pending. सुरक्षित लॉगिन का सेटअप अभी बाकी है।";
-
+}
 function pciGetRecords() {
   return JSON.parse(
     localStorage.getItem("pciInwardRecords") || "[]"
@@ -586,7 +586,7 @@ function pciImportExcel() {
 
   reader.readAsArrayBuffer(file);
 }
-
+}
 pciRefreshExcelTable();
 
 </script>
