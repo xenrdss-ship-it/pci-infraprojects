@@ -674,3 +674,482 @@
         code: document.getElementById("in-code").value.trim(),
         quantity: Number(document.getElementById("in-qty").value),
         unit: document.getElementById("in-unit").value.trim(),
+<script>
+    const CREDENTIALS = {
+      "Admin": { username: "admin", password: "admin123" },
+      "Store Incharge": { username: "store", password: "store123" }
+    };
+
+    const STORAGE_KEYS = {
+      role: "pci_logged_role",
+      inward: "pci_inward_records",
+      issue: "pci_issue_records",
+      engineers: "pci_engineers"
+    };
+
+    function getList(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setList(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function isAdmin() {
+      return localStorage.getItem(STORAGE_KEYS.role) === "Admin";
+    }
+
+    function handleLogin() {
+      const role = document.getElementById("userRole").value;
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("loginMessage");
+
+      if (!role) {
+        msg.style.color = "red";
+        msg.textContent = "कृपया User Type (Admin या Store Incharge) चुनें।";
+        return;
+      }
+
+      const valid = CREDENTIALS[role];
+      if (valid && valid.username === username && valid.password === password) {
+        localStorage.setItem(STORAGE_KEYS.role, role);
+        msg.style.color = "green";
+        msg.textContent = role + " के रूप में लॉगिन सफल!";
+        applyAuthState();
+        document.getElementById("workspace").scrollIntoView();
+      } else {
+        msg.style.color = "red";
+        msg.textContent = "गलत Username या Password!";
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.role);
+      applyAuthState();
+      document.getElementById("login-section").scrollIntoView();
+    }
+
+    function applyRolePermissions() {
+      const admin = isAdmin();
+      const badge = document.getElementById("rolePermissionBadge");
+      const clearBtn = document.getElementById("clearInwardBtn");
+      const adminCols = document.querySelectorAll(".admin-only-col");
+
+      if (badge) badge.textContent = admin ? "Full Access (Delete Enabled)" : "Entry & View Access";
+      if (clearBtn) clearBtn.style.display = admin ? "inline-block" : "none";
+      adminCols.forEach(col => {
+        col.style.display = admin ? "" : "none";
+      });
+    }
+
+    function applyAuthState() {
+      const role = localStorage.getItem(STORAGE_KEYS.role);
+      const loginBox = document.getElementById("login-box");
+      const workspace = document.getElementById("workspace");
+      const activeLabel = document.getElementById("activeUserLabel");
+
+      if (role) {
+        loginBox.style.display = "none";
+        workspace.style.display = "block";
+        activeLabel.textContent = "Logged in as: " + role;
+        applyRolePermissions();
+        renderAllTables();
+      } else {
+        loginBox.style.display = "block";
+        workspace.style.display = "none";
+      }
+    }
+
+    function openModule(moduleId) {
+      const role = localStorage.getItem(STORAGE_KEYS.role);
+      if (!role) {
+        alert("कृपया पहले Admin या Store Incharge से Login करें!");
+        document.getElementById("login-section").scrollIntoView();
+        return;
+      }
+
+      const modules = document.querySelectorAll(".module-box");
+      modules.forEach(box => {
+        box.style.display = "none";
+      });
+
+      const target = document.getElementById(moduleId);
+      if (target) {
+        target.style.display = "block";
+        if (moduleId === "stock-module") {
+          renderStockReport();
+        }
+        target.scrollIntoView();
+      }
+    }
+
+    function pickValue(row, possibleKeys) {
+      const rowKeys = Object.keys(row || {});
+      for (const target of possibleKeys) {
+        const cleanTarget = target.toLowerCase().replace(/[^a-z0-9]/g, "");
+        for (const key of rowKeys) {
+          const cleanKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (cleanKey === cleanTarget || cleanKey.includes(cleanTarget)) {
+            const val = row[key];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              return val;
+            }
+          }
+        }
+      }
+      return "";
+    }
+
+    function addInwardManual() {
+      const record = {
+        project: document.getElementById("in-project").value.trim(),
+        material: document.getElementById("in-material").value.trim(),
+        code: document.getElementById("in-code").value.trim(),
+        quantity: Number(document.getElementById("in-qty").value),
+        unit: document.getElementById("in-unit").value.trim(),
+        supplier: document.getElementById("in-supplier").value.trim(),
+        date: document.getElementById("in-date").value
+      };
+
+      if (!record.material || !record.quantity || record.quantity <= 0) {
+        alert("कृपया Material और सही Quantity भरें।");
+        return;
+      }
+
+      const list = getList(STORAGE_KEYS.inward);
+      list.push(record);
+      setList(STORAGE_KEYS.inward, list);
+      renderInwardTable();
+      renderStockReport();
+
+      document.getElementById("in-material").value = "";
+      document.getElementById("in-code").value = "";
+      document.getElementById("in-qty").value = "";
+    }
+
+    function deleteInwardRecord(index) {
+      if (!isAdmin()) {
+        alert("केवल Admin रिकॉर्ड डिलीट कर सकता है।");
+        return;
+      }
+      const list = getList(STORAGE_KEYS.inward);
+      list.splice(index, 1);
+      setList(STORAGE_KEYS.inward, list);
+      renderInwardTable();
+      renderStockReport();
+    }
+
+    function clearAllInward() {
+      if (!isAdmin()) {
+        alert("केवल Admin सभी रिकॉर्ड साफ़ कर सकता है।");
+        return;
+      }
+      if (!confirm("क्या आप सभी Inward रिकॉर्ड हटाना चाहते हैं?")) return;
+      setList(STORAGE_KEYS.inward, []);
+      renderInwardTable();
+      renderStockReport();
+      document.getElementById("excelStatus").textContent = "सभी Inward रिकॉर्ड साफ़ कर दिए गए।";
+    }
+
+    function uploadExcelFile() {
+      const fileInput = document.getElementById("excelFile");
+      const statusEl = document.getElementById("excelStatus");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("कृपया पहले Excel फाइल चुनें।");
+        return;
+      }
+
+      if (typeof XLSX === "undefined") {
+        alert("Excel लाइब्रेरी लोड नहीं हो सकी। इंटरनेट कनेक्शन जांचें।");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+          if (!rows.length) {
+            alert("Excel फाइल में कोई डेटा नहीं मिला।");
+            return;
+          }
+
+          const existing = getList(STORAGE_KEYS.inward);
+          let addedCount = 0;
+
+          rows.forEach(row => {
+            const material = pickValue(row, ["Material", "Material Name", "Item", "Item Name", "Description", "Particulars", "Name"]);
+            const rawQty = pickValue(row, ["Quantity", "Qty", "Inward Qty", "Received Qty", "Nos", "Count", "Amount"]);
+            const qty = Number(String(rawQty).replace(/[^0-9.-]/g, ""));
+
+            if (material && !isNaN(qty) && qty > 0) {
+              existing.push({
+                project: String(pickValue(row, ["Project", "Project Name", "Site", "Work"]) || ""),
+                material: String(material).trim(),
+                code: String(pickValue(row, ["Code", "Material Code", "Item Code", "SKU", "ID"]) || ""),
+                quantity: qty,
+                unit: String(pickValue(row, ["Unit", "UOM", "Units"]) || ""),
+                supplier: String(pickValue(row, ["Supplier", "Vendor", "Party", "Dealer", "Company"]) || ""),
+                date: String(pickValue(row, ["Date", "Inward Date", "Entry Date", "Bill Date"]) || "")
+              });
+              addedCount++;
+            }
+          });
+
+          if (addedCount === 0) {
+            alert("फ़ाइल में Material या Quantity कॉलम का वैध डेटा नहीं मिला। कृपया कॉलम हेडर जांचें।");
+            return;
+          }
+
+          setList(STORAGE_KEYS.inward, existing);
+          renderInwardTable();
+          renderStockReport();
+          statusEl.style.color = "green";
+          statusEl.textContent = addedCount + " रिकॉर्ड सफलतापूर्वक अपलोड हुए!";
+          fileInput.value = "";
+        } catch (err) {
+          alert("Excel फाइल पढ़ने में समस्या आई।");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadExcelRecords() {
+      const records = getList(STORAGE_KEYS.inward);
+      if (!records.length) {
+        alert("डाउनलोड करने के लिए कोई रिकॉर्ड मौजूद नहीं है।");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(records);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Material Inward");
+      XLSX.writeFile(wb, "PCI_Material_Inward.xlsx");
+    }
+
+    function downloadSampleTemplate() {
+      const sample = [
+        {
+          Project: "Project A",
+          Material: "Copper Cable 95 sqmm",
+          Code: "CAB-95",
+          Quantity: 100,
+          Unit: "Meter",
+          Supplier: "ABC Cables",
+          Date: "2026-12-04"
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      XLSX.writeFile(wb, "PCI_Material_Template.xlsx");
+    }
+
+    function downloadStockExcel() {
+      const rows = getStockSummaryList().map(s => ({
+        Material: s.material,
+        Code: s.code,
+        Total_Inward: s.inward,
+        Total_Issued: s.issued,
+        Available_Stock: s.inward - s.issued
+      }));
+      if (!rows.length) {
+        alert("स्टॉक रिपोर्ट डाउनलोड करने के लिए कोई डेटा नहीं है।");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Stock Report");
+      XLSX.writeFile(wb, "PCI_Stock_Report.xlsx");
+    }
+
+    function addIssueRecord() {
+      const record = {
+        project: document.getElementById("iss-project").value.trim(),
+        material: document.getElementById("iss-material").value.trim(),
+        code: document.getElementById("iss-code").value.trim(),
+        qty: Number(document.getElementById("iss-qty").value),
+        engineer: document.getElementById("iss-engineer").value.trim(),
+        date: document.getElementById("iss-date").value
+      };
+
+      if (!record.material || !record.qty || record.qty <= 0) {
+        alert("कृपया Material और सही Quantity भरें।");
+        return;
+      }
+
+      const list = getList(STORAGE_KEYS.issue);
+      list.push(record);
+      setList(STORAGE_KEYS.issue, list);
+      renderIssueTable();
+      renderStockReport();
+
+      document.getElementById("iss-material").value = "";
+      document.getElementById("iss-code").value = "";
+      document.getElementById("iss-qty").value = "";
+    }
+
+    function deleteIssueRecord(index) {
+      if (!isAdmin()) {
+        alert("केवल Admin रिकॉर्ड डिलीट कर सकता है।");
+        return;
+      }
+      const list = getList(STORAGE_KEYS.issue);
+      list.splice(index, 1);
+      setList(STORAGE_KEYS.issue, list);
+      renderIssueTable();
+      renderStockReport();
+    }
+
+    function addEngineer() {
+      const eng = {
+        name: document.getElementById("eng-name").value.trim(),
+        id: document.getElementById("eng-id").value.trim(),
+        site: document.getElementById("eng-site").value.trim(),
+        phone: document.getElementById("eng-phone").value.trim()
+      };
+
+      if (!eng.name) {
+        alert("कृपया इंजीनियर का नाम भरें।");
+        return;
+      }
+
+      const list = getList(STORAGE_KEYS.engineers);
+      list.push(eng);
+      setList(STORAGE_KEYS.engineers, list);
+      renderEngineerTable();
+
+      document.getElementById("eng-name").value = "";
+      document.getElementById("eng-id").value = "";
+      document.getElementById("eng-site").value = "";
+      document.getElementById("eng-phone").value = "";
+    }
+
+    function deleteEngineerRecord(index) {
+      if (!isAdmin()) {
+        alert("केवल Admin रिकॉर्ड डिलीट कर सकता है।");
+        return;
+      }
+      const list = getList(STORAGE_KEYS.engineers);
+      list.splice(index, 1);
+      setList(STORAGE_KEYS.engineers, list);
+      renderEngineerTable();
+    }
+
+    function renderInwardTable() {
+      const tbody = document.getElementById("inwardTableBody");
+      const records = getList(STORAGE_KEYS.inward);
+      const admin = isAdmin();
+      tbody.innerHTML = records.map((r, idx) => `
+        <tr>
+          <td>${r.project || ""}</td>
+          <td>${r.material || ""}</td>
+          <td>${r.code || ""}</td>
+          <td>${r.quantity || 0}</td>
+          <td>${r.unit || ""}</td>
+          <td>${r.supplier || ""}</td>
+          <td>${r.date || ""}</td>
+          <td class="admin-only-col" style="${admin ? "" : "display:none;"}">
+            <button type="button" class="btn-del" onclick="deleteInwardRecord(${idx})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderIssueTable() {
+      const tbody = document.getElementById("issueTableBody");
+      const records = getList(STORAGE_KEYS.issue);
+      const admin = isAdmin();
+      tbody.innerHTML = records.map((r, idx) => `
+        <tr>
+          <td>${r.project || ""}</td>
+          <td>${r.material || ""}</td>
+          <td>${r.code || ""}</td>
+          <td>${r.qty || 0}</td>
+          <td>${r.engineer || ""}</td>
+          <td>${r.date || ""}</td>
+          <td class="admin-only-col" style="${admin ? "" : "display:none;"}">
+            <button type="button" class="btn-del" onclick="deleteIssueRecord(${idx})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function getStockSummaryList() {
+      const inwardList = getList(STORAGE_KEYS.inward);
+      const issueList = getList(STORAGE_KEYS.issue);
+      const map = {};
+
+      inwardList.forEach(item => {
+        const key = (item.code || item.material).toLowerCase().trim();
+        if (!map[key]) {
+          map[key] = { material: item.material, code: item.code || "-", inward: 0, issued: 0 };
+        }
+        map[key].inward += Number(item.quantity || 0);
+      });
+
+      issueList.forEach(item => {
+        const key = (item.code || item.material).toLowerCase().trim();
+        if (!map[key]) {
+          map[key] = { material: item.material, code: item.code || "-", inward: 0, issued: 0 };
+        }
+        map[key].issued += Number(item.qty || 0);
+      });
+
+      return Object.values(map);
+    }
+
+    function renderStockReport() {
+      const tbody = document.getElementById("stockTableBody");
+      const list = getStockSummaryList();
+      tbody.innerHTML = list.map(s => {
+        const balance = s.inward - s.issued;
+        return `
+          <tr>
+            <td>${s.material}</td>
+            <td>${s.code}</td>
+            <td>${s.inward}</td>
+            <td>${s.issued}</td>
+            <td style="font-weight:bold; color:${balance <= 0 ? 'red' : 'green'};">${balance}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderEngineerTable() {
+      const tbody = document.getElementById("engineerTableBody");
+      const list = getList(STORAGE_KEYS.engineers);
+      const admin = isAdmin();
+      tbody.innerHTML = list.map((e, idx) => `
+        <tr>
+          <td>${e.name || ""}</td>
+          <td>${e.id || ""}</td>
+          <td>${e.site || ""}</td>
+          <td>${e.phone || ""}</td>
+          <td class="admin-only-col" style="${admin ? "" : "display:none;"}">
+            <button type="button" class="btn-del" onclick="deleteEngineerRecord(${idx})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAllTables() {
+      renderInwardTable();
+      renderIssueTable();
+      renderStockReport();
+      renderEngineerTable();
+    }
+
+    window.addEventListener("DOMContentLoaded", applyAuthState);
+  </script>
+</body>
+</html>
