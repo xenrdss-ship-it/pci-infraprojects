@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PCI INFRAPROJECTS LTD</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js](https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js)"></script>
   <style>
     :root {
       --navy: #0b1f3a;
@@ -361,7 +361,6 @@
       </div>
     </section>
 
-    <!-- Login Section -->
     <section class="card" id="login-section">
       <h2 class="section-title">User Login / यूज़र लॉगिन</h2>
       <div class="login-box" id="login-box">
@@ -386,7 +385,6 @@
       </div>
     </section>
 
-    <!-- Logged-in Workspace -->
     <div id="workspace" style="display: none;">
       <div class="topbar">
         <div>
@@ -402,7 +400,6 @@
         </div>
       </div>
 
-      <!-- 1. Material Inward & Excel -->
       <section class="card module-box" id="inward-module">
         <h2 class="section-title">Material Inward &amp; Excel Management / सामान आवक व एक्सेल</h2>
 
@@ -447,7 +444,6 @@
         </div>
       </section>
 
-      <!-- 2. Material Issue -->
       <section class="card module-box" id="issue-module" style="display: none;">
         <h2 class="section-title">Material Issue / सामान जारी करें</h2>
         <div class="form-grid">
@@ -478,7 +474,6 @@
         </div>
       </section>
 
-      <!-- 3. Stock Report -->
       <section class="card module-box" id="stock-module" style="display: none;">
         <h2 class="section-title">Stock Report / उपलब्ध स्टॉक रिपोर्ट</h2>
         <button type="button" onclick="renderStockReport()">Refresh Stock / स्टॉक रीफ्रेश करें</button>
@@ -499,7 +494,6 @@
         </div>
       </section>
 
-      <!-- 4. Engineer Details -->
       <section class="card module-box" id="engineer-module" style="display: none;">
         <h2 class="section-title">Engineer Details / इंजीनियर की जानकारी</h2>
         <div class="form-grid">
@@ -535,146 +529,6 @@
   </footer>
 
   <script>
-    const CREDENTIALS = {
-      "Admin": { username: "admin", password: "admin123" },
-      "Store Incharge": { username: "store", password: "store123" }
-    };
-
-    const STORAGE_KEYS = {
-      role: "pci_logged_role",
-      inward: "pci_inward_records",
-      issue: "pci_issue_records",
-      engineers: "pci_engineers"
-    };
-
-    function getList(key) {
-      try {
-        return JSON.parse(localStorage.getItem(key) || "[]");
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function setList(key, data) {
-      localStorage.setItem(key, JSON.stringify(data));
-    }
-
-    function isAdmin() {
-      return localStorage.getItem(STORAGE_KEYS.role) === "Admin";
-    }
-
-    function handleLogin() {
-      const role = document.getElementById("userRole").value;
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const msg = document.getElementById("loginMessage");
-
-      if (!role) {
-        msg.style.color = "red";
-        msg.textContent = "कृपया User Type (Admin या Store Incharge) चुनें।";
-        return;
-      }
-
-      const valid = CREDENTIALS[role];
-      if (valid && valid.username === username && valid.password === password) {
-        localStorage.setItem(STORAGE_KEYS.role, role);
-        msg.style.color = "green";
-        msg.textContent = role + " के रूप में लॉगिन सफल!";
-        applyAuthState();
-        document.getElementById("workspace").scrollIntoView();
-      } else {
-        msg.style.color = "red";
-        msg.textContent = "गलत Username या Password!";
-      }
-    }
-
-    function handleLogout() {
-      localStorage.removeItem(STORAGE_KEYS.role);
-      applyAuthState();
-      document.getElementById("login-section").scrollIntoView();
-    }
-
-    function applyRolePermissions() {
-      const admin = isAdmin();
-      const badge = document.getElementById("rolePermissionBadge");
-      const clearBtn = document.getElementById("clearInwardBtn");
-      const adminCols = document.querySelectorAll(".admin-only-col");
-
-      badge.textContent = admin ? "Full Access (Delete Enabled)" : "Entry & View Access";
-      if (clearBtn) {
-        clearBtn.style.display = admin ? "inline-block" : "none";
-      }
-      adminCols.forEach(col => {
-        col.style.display = admin ? "" : "none";
-      });
-    }
-
-    function applyAuthState() {
-      const role = localStorage.getItem(STORAGE_KEYS.role);
-      const loginBox = document.getElementById("login-box");
-      const workspace = document.getElementById("workspace");
-      const activeLabel = document.getElementById("activeUserLabel");
-
-      if (role) {
-        loginBox.style.display = "none";
-        workspace.style.display = "block";
-        activeLabel.textContent = "Logged in as: " + role;
-        applyRolePermissions();
-        renderAllTables();
-      } else {
-        loginBox.style.display = "block";
-        workspace.style.display = "none";
-      }
-    }
-
-    function openModule(moduleId) {
-      const role = localStorage.getItem(STORAGE_KEYS.role);
-      if (!role) {
-        alert("कृपया पहले Admin या Store Incharge से Login करें!");
-        document.getElementById("login-section").scrollIntoView();
-        return;
-      }
-
-      const modules = document.querySelectorAll(".module-box");
-      modules.forEach(box => {
-        box.style.display = "none";
-      });
-
-      const target = document.getElementById(moduleId);
-      if (target) {
-        target.style.display = "block";
-        if (moduleId === "stock-module") {
-          renderStockReport();
-        }
-        target.scrollIntoView();
-      }
-    }
-
-    function pickValue(row, possibleKeys) {
-      const rowKeys = Object.keys(row || {});
-      for (const target of possibleKeys) {
-        const cleanTarget = target.toLowerCase().replace(/[^a-z0-9]/g, "");
-        for (const key of rowKeys) {
-          const cleanKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
-          if (cleanKey === cleanTarget || cleanKey.includes(cleanTarget)) {
-            const val = row[key];
-            if (val !== undefined && val !== null && String(val).trim() !== "") {
-              return val;
-            }
-          }
-        }
-      }
-      return "";
-    }
-
-    function addInwardManual() {
-      const record = {
-        project: document.getElementById("in-project").value.trim(),
-        material: document.getElementById("in-material").value.trim(),
-        code: document.getElementById("in-code").value.trim(),
-        quantity: Number(document.getElementById("in-qty").value),
-        unit: document.getElementById("in-unit").value.trim(),
-<script>
     const CREDENTIALS = {
       "Admin": { username: "admin", password: "admin123" },
       "Store Incharge": { username: "store", password: "store123" }
