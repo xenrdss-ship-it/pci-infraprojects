@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCI INFRAPROJECTS LTD</title>
+  <style>
+    :root{--navy:#0b1f3a;--blue:#173c6a;--gold:#d4ad58;--light:#f4f6fa;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#20364a}
+    header{background:linear-gradient(120deg,#0b1f3a,#173c6a);color:#fff;padding:20px;border-bottom:4px solid var(--gold)}
+    .head,main{max-width:1100px;margin:auto}.head{display:flex;gap:14px;align-items:center}
+    .logo{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}
+    h1{font-size:22px;margin:0}.sub{margin:5px 0 0;color:#e2c783}
+    main{padding:20px 14px}.hero,.card{background:#fff;border-radius:10px;padding:22px;margin:0 0 18px;box-shadow:0 3px 12px #0b1f3a12}
+    .hero{background:linear-gradient(120deg,#102b4c,#244c7d);color:white;border-left:5px solid var(--gold)}
+    .hero h2{margin:0 0 8px}.gold{color:var(--gold)}.title{color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:10px;margin:0 0 16px;font-size:20px}
+    .login{max-width:480px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+    label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}
+    input,select{width:100%;padding:11px;border:1px solid #c5cfd9;border-radius:6px;font-size:14px;background:#fff}
+    button{border:1px solid var(--gold);background:var(--navy);color:white;border-radius:6px;padding:10px 15px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
+    button:hover{background:var(--blue)}button.danger{background:#b83227;border-color:#b83227}
+    button:disabled{opacity:.6;cursor:wait}.nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+    .nav button{margin:0}.nav button.active{background:#d4ad58;color:#0b1f3a}
+    .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#e9eff6;padding:12px;border-radius:8px;margin-bottom:16px}
+    .badge{background:#d4ad58;color:#0b1f3a;padding:4px 9px;border-radius:12px;font-size:12px;font-weight:bold}
+    .status{font-size:13px;font-weight:bold;margin-top:10px}.ok{color:#187342}.err{color:#b83227}
+    .tablewrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{border:1px solid #d9e0e7;padding:9px;text-align:left;white-space:nowrap}th{background:#0b1f3a;color:white}
+    tr:nth-child(even){background:#f8fafc}.hidden{display:none!important}.muted{color:#617184;font-size:13px}
+    footer{text-align:center;background:#0b1f3a;color:#fff;padding:18px;border-top:4px solid var(--gold);font-size:13px}
+    @media(max-width:600px){.hero,.card{padding:16px}h1{font-size:18px}.title{font-size:18px}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<header><div class="head">
+  <img class="logo" src="https://xenrdss-ship-it.github.io/pci-infraprojects/images.webp.jpeg" alt="PCI Logo" onerror="this.style.display='none'">
+  <div><h1>PCI INFRAPROJECTS LTD</h1><p class="sub">Electrical Projects &amp; Store Management System</p></div>
+</div></header>
+<main>
+  <section class="hero"><h2>Welcome to <span class="gold">PCI INFRA</span></h2>
+    <p>कंपनी के Electrical Projects और Store Material Management का सुरक्षित ऑनलाइन पोर्टल।</p>
+  </section>
+
+  <section id="loginCard" class="card">
+    <h2 class="title">User Login / यूज़र लॉगिन</h2>
+    <div class="login">
+      <label for="role">User Type / यूज़र का प्रकार</label>
+      <select id="role"><option value="">Select User</option><option>Admin</option><option>Store Incharge</option></select>
+      <label for="username">Username / यूज़रनेम</label>
+      <input id="username" autocomplete="username" placeholder="अपना Username लिखें">
+      <label for="password">Password / पासवर्ड</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="अपना Password लिखें">
+      <button id="loginBtn" onclick="handleLogin()">Login / लॉगिन</button>
+      <p id="loginStatus" class="status"></p>
+      <p class="muted">Admin और Store Incharge के Username अलग-अलग हैं। पासवर्ड किसी के साथ साझा न करें।</p>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="top">
+      <div><strong id="who"></strong> <span id="roleBadge" class="badge"></span></div>
+      <div><span id="syncStatus" class="muted">कनेक्ट हो रहा है...</span> <button class="danger" onclick="handleLogout()">Logout</button></div>
+    </div>
+    <div class="nav">
+      <button class="active" data-tab="inwardPanel" onclick="showTab('inwardPanel',this)">Material Inward</button>
+      <button data-tab="issuePanel" onclick="showTab('issuePanel',this)">Material Issue</button>
+      <button data-tab="stockPanel" onclick="showTab('stockPanel',this)">Stock Report</button>
+      <button data-tab="engineerPanel" onclick="showTab('engineerPanel',this)">Engineer Details</button>
+    </div>
+
+    <section id="inwardPanel" class="card">
+      <h2 class="title">Material Inward / सामान आवक</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="inDate"></div>
+        <div><label>Project</label><input id="inProject" placeholder="Project / साइट"></div>
+        <div><label>Material Name</label><input id="inMaterial" placeholder="सामान का नाम"></div>
+        <div><label>Code</label><input id="inCode" placeholder="Material Code"></div>
+        <div><label>Quantity</label><input type="number" id="inQty" min="0.01" step="any" placeholder="मात्रा"></div>
+        <div><label>Unit</label><input id="inUnit" placeholder="Nos, Meter, Kg"></div>
+        <div><label>Supplier</label><input id="inSupplier" placeholder="Supplier"></div>
+      </div>
+      <button onclick="saveInward()">Add Inward Record / रिकॉर्ड जोड़ें</button>
+      <button onclick="exportCsv('Inward')">Download Inward CSV</button>
+      <button id="clearInwardBtn" class="danger hidden" onclick="clearInward()">Clear All Inward (Admin)</button>
+      <p id="inStatus" class="status"></p>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Project</th><th>Material</th><th>Code</th><th>Qty</th><th>Unit</th><th>Supplier</th><th class="adminAction">Action</th></tr></thead><tbody id="inTable"></tbody></table></div>
+    </section>
+
+    <section id="issuePanel" class="card hidden">
+      <h2 class="title">Material Issue / सामान जारी करें</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="issDate"></div>
+        <div><label>Project</label><input id="issProject" placeholder="Project / साइट"></div>
+        <div><label>Material Name</label><input id="issMaterial" placeholder="सामान का नाम"></div>
+        <div><label>Code</label><input id="issCode" placeholder="Material Code"></div>
+        <div><label>Quantity</label><input type="number" id="issQty" min="0.01" step="any" placeholder="जारी मात्रा"></div>
+        <div><label>Unit</label><input id="issUnit" placeholder="Nos, Meter, Kg"></div>
+        <div><label>Engineer</label><input id="issEngineer" placeholder="Engineer Name"></div>
+        <div><label>Contractor</label><input id="issContractor" placeholder="Contractor Name"></div>
+      </div>
+      <button onclick="saveIssue()">Issue Material / सामान जारी करें</button>
+      <button onclick="exportCsv('Issue')">Download Issue CSV</button>
+      <p id="issStatus" class="status"></p>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Project</th><th>Material</th><th>Code</th><th>Qty</th><th>Unit</th><th>Engineer</th><th>Contractor</th><th>Approved By</th><th class="adminAction">Action</th></tr></thead><tbody id="issTable"></tbody></table></div>
+    </section>
+
+    <section id="stockPanel" class="card hidden">
+      <h2 class="title">Stock Report / उपलब्ध स्टॉक</h2>
+      <button onclick="refreshData()">Refresh Stock / रीफ्रेश करें</button>
+      <button onclick="exportCsv('Stock')">Download Stock CSV</button>
+      <div class="tablewrap"><table><thead><tr><th>Material</th><th>Code</th><th>Total Inward</th><th>Total Issue</th><th>Available Stock</th><th>Unit</th></tr></thead><tbody id="stockTable"></tbody></table></div>
+    </section>
+
+    <section id="engineerPanel" class="card hidden">
+      <h2 class="title">Engineer Details / इंजीनियर की जानकारी</h2>
+      <div class="grid">
+        <div><label>Engineer Name</label><input id="engName" placeholder="नाम"></div>
+        <div><label>Mobile Number</label><input id="engMobile" placeholder="मोबाइल नंबर"></div>
+        <div><label>Project</label><input id="engProject" placeholder="Project / Site"></div>
+        <div><label>Designation</label><input id="engDesignation" placeholder="Designation"></div>
+        <div><label>Address</label><input id="engAddress" placeholder="Address"></div>
+      </div>
+      <button onclick="saveEngineer()">Save Engineer / इंजीनियर जोड़ें</button>
+      <button onclick="exportCsv('Engineer')">Download Engineer CSV</button>
+      <p id="engStatus" class="status"></p>
+      <div class="tablewrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Project</th><th>Designation</th><th>Address</th><th class="adminAction">Action</th></tr></thead><tbody id="engTable"></tbody></table></div>
+    </section>
+  </section>
+</main>
+<footer><strong>PCI INFRAPROJECTS LTD</strong><br>Electrical Projects &amp; Store Management System<br>© 2026 PCI INFRAPROJECTS LTD</footer>
+
+<script>
+  const state = {token: "", role: "", displayName: "", inward: [], issue: [], engineers: [], stock: []};
+  const $ = id => document.getElementById(id);
+  function status(id, msg, error=false) { const el=$(id); el.textContent=msg; el.className="status "+(error?"err":"ok"); }
+  function serverError(err) { $("syncStatus").textContent = err && err.message ? err.message : "Server से संपर्क नहीं हो सका।"; }
+  function runGetData() {
+    $("syncStatus").textContent="Google Sheet से डेटा लोड हो रहा है...";
+    google.script.run.withSuccessHandler(data=>{
+      state.inward=data.inward||[]; state.issue=data.issue||[]; state.engineers=data.engineers||[]; state.stock=data.stock||[];
+      $("syncStatus").textContent="Google Sheet से Live Connected";
+      renderAll();
+    }).withFailureHandler(serverError).getData(state.token);
+  }
+  function handleLogin() {
+    const role=$("role").value, username=$("username").value.trim(), password=$("password").value;
+    if(!role || !username || !password){status("loginStatus","कृपया User Type, Username और Password भरें।",true);return;}
+    $("loginBtn").disabled=true; status("loginStatus","Login जाँचा जा रहा है...");
+    google.script.run.withSuccessHandler(result=>{
+      $("loginBtn").disabled=false;
+      if(!result || !result.ok){status("loginStatus",result&&result.message?result.message:"Login असफल।",true);return;}
+      state.token=result.token; state.role=result.role; state.displayName=result.displayName;
+      sessionStorage.setItem("pci_session_token",state.token);
+      $("password").value=""; $("loginCard").classList.add("hidden"); $("app").classList.remove("hidden");
+      $("who").textContent="Logged in as: "+state.displayName;
+      $("roleBadge").textContent=state.role;
+      $("clearInwardBtn").classList.toggle("hidden",state.role!=="Admin");
+      document.querySelectorAll(".adminAction").forEach(el=>el.classList.toggle("hidden",state.role!=="Admin"));
+      runGetData();
+    }).withFailureHandler(err=>{$("loginBtn").disabled=false;status("loginStatus",err.message||"Login error",true);}).login(username,password,role);
+  }
+  function handleLogout() {
+    const token=state.token;
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{}).logout(token);
+    sessionStorage.removeItem("pci_session_token");
+    state.token=""; state.role=""; state.displayName="";
+    $("app").classList.add("hidden"); $("loginCard").classList.remove("hidden");
+    $("username").value=""; $("password").value=""; $("role").value="";
+    status("loginStatus","आप Logout हो गए हैं।");
+  }
+  function showTab(id,btn) {
+    ["inwardPanel","issuePanel","stockPanel","engineerPanel"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    if(id==="stockPanel") renderStock();
+  }
+  function cell(tr,value) { const td=document.createElement("td"); td.textContent=value===null||value===undefined?"":String(value); tr.appendChild(td); }
+  function actionCell(tr,sheet,rowNumber) {
+    if(state.role!=="Admin") return;
+    const td=document.createElement("td"), b=document.createElement("button");
+    b.className="danger"; b.textContent="Delete";
+    b.onclick=()=>deleteRow(sheet,rowNumber);
+    td.appendChild(b); tr.appendChild(td);
+  }
+  function renderInward() {
+    const body=$("inTable"); body.replaceChildren();
+    state.inward.forEach(r=>{const tr=document.createElement("tr");
+      ["Date","Project","Material Name","Code","Quantity","Unit","Supplier"].forEach(k=>cell(tr,r[k]));
+      actionCell(tr,"Inward",r.rowNumber); body.appendChild(tr);
+    });
+  }
+  function renderIssue() {
+    const body=$("issTable"); body.replaceChildren();
+    state.issue.forEach(r=>{const tr=document.createElement("tr");
+      ["Date","Project","Material Name","Code","Quantity","Unit","Engineer","Contractor","Approved By"].forEach(k=>cell(tr,r[k]));
+      actionCell(tr,"Issue",r.rowNumber); body.appendChild(tr);
+    });
+  }
+  function renderStock() {
+    const body=$("stockTable"); body.replaceChildren();
+    state.stock.forEach(r=>{const tr=document.createElement("tr");
+      [r.material,r.code,r.inward,r.issued,r.available,r.unit].forEach(v=>cell(tr,v)); body.appendChild(tr);
+    });
+  }
+  function renderEngineers() {
+    const body=$("engTable"); body.replaceChildren();
+    state.engineers.forEach(r=>{const tr=document.createElement("tr");
+      ["Engineer Name","Mobile Number","Project","Designation","Address"].forEach(k=>cell(tr,r[k]));
+      actionCell(tr,"Engineer",r.rowNumber); body.appendChild(tr);
+    });
+  }
+  function renderAll(){renderInward();renderIssue();renderStock();renderEngineers();}
+  function refreshData(){runGetData();}
+  function saveRecord(type,record,statusId,clearIds) {
+    status(statusId,"रिकॉर्ड Google Sheet में सेव हो रहा है...");
+    google.script.run.withSuccessHandler(result=>{
+      status(statusId,result.message||"रिकॉर्ड सेव हो गया।");
+      clearIds.forEach(id=>$(id).value="");
+      runGetData();
+    }).withFailureHandler(err=>status(statusId,err.message||"रिकॉर्ड सेव नहीं हुआ।",true)).addRecord(state.token,type,record);
+  }
+  function saveInward() {
+    const record={date:$("inDate").value,project:$("inProject").value.trim(),material:$("inMaterial").value.trim(),code:$("inCode").value.trim(),quantity:$("inQty").value,unit:$("inUnit").value.trim(),supplier:$("inSupplier").value.trim()};
+    if(!record.material||!record.quantity||Number(record.quantity)<=0){status("inStatus","Material और सही Quantity भरें।",true);return;}
+    saveRecord("Inward",record,"inStatus",["inMaterial","inCode","inQty"]);
+  }
+  function saveIssue() {
+    const record={date:$("issDate").value,project:$("issProject").value.trim(),material:$("issMaterial").value.trim(),code:$("issCode").value.trim(),quantity:$("issQty").value,unit:$("issUnit").value.trim(),engineer:$("issEngineer").value.trim(),contractor:$("issContractor").value.trim()};
+    if(!record.material||!record.quantity||Number(record.quantity)<=0){status("issStatus","Material और सही Quantity भरें।",true);return;}
+    saveRecord("Issue",record,"issStatus",["issMaterial","issCode","issQty"]);
+  }
+  function saveEngineer() {
+    const record={name:$("engName").value.trim(),mobile:$("engMobile").value.trim(),project:$("engProject").value.trim(),designation:$("engDesignation").value.trim(),address:$("engAddress").value.trim()};
+    if(!record.name){status("engStatus","Engineer का नाम भरें।",true);return;}
+    saveRecord("Engineer",record,"engStatus",["engName","engMobile","engProject","engDesignation","engAddress"]);
+  }
+  function deleteRow(sheet,rowNumber) {
+    if(!confirm("क्या आप यह रिकॉर्ड हटाना चाहते हैं?"))return;
+    google.script.run.withSuccessHandler(result=>{alert(result.message);runGetData();})
+      .withFailureHandler(err=>alert(err.message||"Delete नहीं हुआ।")).deleteRecord(state.token,sheet,rowNumber);
+  }
+  function clearInward() {
+    if(state.role!=="Admin"||!confirm("क्या आप सभी Inward रिकॉर्ड हटाना चाहते हैं?"))return;
+    google.script.run.withSuccessHandler(result=>{status("inStatus",result.message);runGetData();})
+      .withFailureHandler(err=>status("inStatus",err.message||"Clear नहीं हुआ।",true)).clearInward(state.token);
+  }
+  function exportCsv(type) {
+    let rows=[];
+    if(type==="Inward") rows=state.inward.map(r=>({"Date":r.Date,"Project":r.Project,"Material Name":r["Material Name"],"Code":r.Code,"Quantity":r.Quantity,"Unit":r.Unit,"Supplier":r.Supplier}));
+    if(type==="Issue") rows=state.issue.map(r=>({"Date":r.Date,"Project":r.Project,"Material Name":r["Material Name"],"Code":r.Code,"Quantity":r.Quantity,"Unit":r.Unit,"Engineer":r.Engineer,"Contractor":r.Contractor,"Approved By":r["Approved By"]}));
+    if(type==="Engineer") rows=state.engineers.map(r=>({"Engineer Name":r["Engineer Name"],"Mobile Number":r["Mobile Number"],"Project":r.Project,"Designation":r.Designation,"Address":r.Address}));
+    if(type==="Stock") rows=state.stock.map(r=>({"Material Name":r.material,"Code":r.code,"Total Inward":r.inward,"Total Issue":r.issued,"Available Stock":r.available,"Unit":r.unit}));
+    if(!rows.length){alert("डाउनलोड करने के लिए रिकॉर्ड नहीं हैं।");return;}
+    const headers=Object.keys(rows[0]);
+    const csv=[headers,...rows.map(r=>headers.map(h=>r[h]))].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PCI_"+type+"_Report.csv";a.click();URL.revokeObjectURL(url);
+  }
+  $("password").addEventListener("keydown",e=>{if(e.key==="Enter")handleLogin();});
+  $("inDate").value=new Date().toISOString().slice(0,10);
+  $("issDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
